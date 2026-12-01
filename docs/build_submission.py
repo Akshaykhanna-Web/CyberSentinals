@@ -106,7 +106,7 @@ def guide():
     h("Research sources and attribution",2)
     p("Stolfo, Fan, Lee, Prodromidis and Chan. KDD Cup 1999 Data. UCI Machine Learning Repository, 1999. doi.org/10.24432/C51C7N. Reduced derivative under CC BY 4.0.")
     p("Scarfone and Mell. Guide to Intrusion Detection and Prevention Systems. NIST SP 800-94, 2007. csrc.nist.gov/pubs/sp/800/94/final. MITRE ATT&CK technique pages T1110, T1046 and T1498 are linked in prompts/research.md.")
-    p("Software documentation and model credits appear in prompts/research.md. Codex assisted with code, drafts, research synthesis and presentation. NotebookLM requires a signed-in Google session. The repository includes the source material and study question. Service-generated notes remain pending.")
+    p("Software documentation and model credits appear in prompts/research.md. Codex assisted with code, drafts, research synthesis and presentation. NotebookLM generated a cited study note from MITRE, NIST and UCI. The local summary, question, source mapping and verification note are in prompts/notebooklm-notes.md.")
     doc.save(HERE/"CyberSentinel.docx")
 
 def slides():
@@ -136,7 +136,7 @@ def slides():
     slide("One reset changes the review order",["Student B   /   Eight failures. No reset in the sample. Review first.","Student A   /   Eight failures after a recorded reset. Check for stale credentials.","Both cases need verification before any response."],"Use the Authentication filter. Check timestamps and the reset indicator.")
     s=slide("Two data sources feed one queue",[],"The log rule groups by account. The network models share nine input features. The human controls export.")
     s.shapes.add_picture(str(HERE/"architecture.png"),SlideInches(.8),SlideInches(2.35),width=SlideInches(11.7))
-    slide("Random forest caught 428 of 440 malicious flows",[f"{r['model']}    {r['precision']:.1%} precision     {r['recall']:.1%} recall" for r in scores],"765 KDD test records. Random forest raised two false alarms. Its recall on the withheld portsweep family was 93.6%. The sample is historical and deliberately rebalanced.")
+    slide("Random forest caught 428 of 440 threats",[f"{r['model']}    {r['precision']:.1%} precision     {r['recall']:.1%} recall" for r in scores],"765 KDD test records. Random forest raised two false alarms. Its recall on the withheld portsweep family was 93.6%. The sample is historical and deliberately rebalanced.")
     slide("An invented reset changed the draft design",["The unrestricted model claimed student B had recently reset a password.","The released model chooses an evidence-specific interpretation. The app inserts the observed events.","The analyst checks the mapping and approves the export."],"Show results/unconstrained-draft.json against results/live-draft.json. Explain why a narrow drafting role suits this demonstration.")
     slide("Live incident review",["Open student B and generate a local draft.","Compare the evidence with student A, then review and export a report.","Open Model evaluation to show the held-out results."],"Run the Windows launcher in advance. If the local generator is unavailable, disclose use of the offline wording. Research links, limitations and the scenario answer key are included with the guide.")
     deck.save(HERE/"CyberSentinel.pptx")

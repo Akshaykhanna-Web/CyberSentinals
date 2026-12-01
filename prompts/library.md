@@ -10,4 +10,4 @@ Use NIST SP 800-94, the UCI KDD Cup 1999 data record, and MITRE ATT&CK T1110, T1
 Compare the draft to each observed field. Flag invented identity, reset, timestamps, success, or compromise. Verify that the ATT&CK technique is tentative and that the suggested next step is an analyst check. See results/unconstrained-draft.json for an actual failed example and results/live-draft.json for the corrected workflow.
 
 ## Research provenance
-Codex (GPT-6.2 Astra) and primary-source web research produced research.md. The source URLs and study question are ready for NotebookLM. A signed-in Google session is required to generate the separate NotebookLM notes.
+Codex (GPT-6.2 Astra) and primary-source web research produced research.md. NotebookLM produced the separate study note in notebooklm-notes.md. That file records the question submitted and links the notebook.
