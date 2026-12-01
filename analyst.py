@@ -1,6 +1,4 @@
 import json
-import os
-from urllib import request
 from prepare import ROOT
 
 PROMPT = (ROOT / "prompts/analyst.txt").read_text(encoding="utf8")
@@ -13,12 +11,28 @@ NOTES = {
 def offline(alert):
     return alert["evidence"] + "\n\n" + NOTES[alert["context"]]
 
-def live(alert):
-    model = os.environ.get("OLLAMA_MODEL", "qwen2.5:1.5b")
-    payload = dict(model=model, system=PROMPT, prompt=json.dumps(alert), stream=False, options={"temperature":0, "seed":42})
-    req = request.Request("http://127.0.0.1:11434/api/generate",data=json.dumps(payload).encode(),headers={"Content-Type":"application/json"})
-    with request.urlopen(req,timeout=90) as response:
-        answer = json.load(response)["response"].strip()
+def generate(alert):
+    """Generate a reviewed interpretation with the pinned Windows CPU model."""
+    import subprocess
+    engine = ROOT/".runtime/llm/llama-cli.exe"
+    weights = ROOT/".runtime/llm/qwen.gguf"
+    if not (engine.is_file() and weights.is_file()):
+        raise FileNotFoundError("Run setup_llm.py to install the local Windows CPU model.")
+    prompt = "<|im_start|>system\n"+PROMPT+"<|im_end|>\n<|im_start|>user\n"+json.dumps({**alert, "analyst_guidance": NOTES[alert["context"]]})+"<|im_end|>\n<|im_start|>assistant\n"
+    alternatives = {
+        "reset": "Possible brute force (T1110). A recent password reset also fits stale credentials. Verify the reset and review later sign-ins.",
+        "failures": "Possible brute force (T1110). Cached credentials could explain these failures. Verify the sign-in history with the account owner.",
+        "network": "The flagged connection needs context. An unusual legitimate transfer is possible. Check nearby flows before assigning a technique."
+    }
+    allowed = (NOTES[alert["context"]], alternatives[alert["context"]])
+    grammar = "root ::= " + " | ".join(json.dumps(option) for option in allowed)
+    result = subprocess.run([str(engine), "-m", str(weights), "--grammar", grammar, "--no-conversation", "--no-display-prompt",
+        "--simple-io", "-t", "4", "-c", "1024", "-n", "140", "--temp", "0",
+        "-s", "42", "-p", prompt], stdin=subprocess.DEVNULL, capture_output=True, encoding="utf8",
+        errors="replace", timeout=120, check=True)
+    answer = result.stdout.replace("[end of text]", "").strip()
     if not answer:
-        raise ValueError("Empty model response")
-    return answer
+        raise ValueError("The model returned an empty draft")
+    if answer not in allowed:
+        raise ValueError("Draft failed the evidence-specific wording check")
+    return alert["evidence"] + "\n\n" + answer, "Qwen2.5 0.5B Instruct Q4_K_M / llama.cpp b5046"

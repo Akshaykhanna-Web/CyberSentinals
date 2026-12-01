@@ -1,0 +1,12 @@
+{
+  "alert": {
+    "id": "student-b",
+    "severity": "High",
+    "source": "Authentication",
+    "evidence": "8 distinct failure timestamps for student-b between 2026-11-01T10:01:00+00:00 and 2026-11-01T10:01:07+00:00. Recent reset in sample: False.",
+    "candidate": "T1110",
+    "context": "failures"
+  },
+  "model": "Qwen2.5 0.5B Instruct Q4_K_M / llama.cpp b5046",
+  "output": "8 distinct failure timestamps for student-b between 2026-11-01T10:01:00+00:00 and 2026-11-01T10:01:07+00:00. Recent reset in sample: False.\n\nRepeated failures warrant review for possible brute force (T1110). A mistyped or cached password could produce similar events. Check the account's sign-in history before escalating."
+}

@@ -46,6 +46,11 @@ def main():
     check("Reviewed report available", False, ui.get("download_button")[0].proto.disabled)
     ui.radio[0].set_value("Network").run()
     check("Network evidence available", True, ui.selectbox[0].value["id"].startswith("flow-"))
+    if (ROOT/".runtime/llm/qwen.gguf").is_file():
+        ui.radio[0].set_value("Authentication").run()
+        ui.button[0].click().run(timeout=120)
+        check("Live CPU model drafts using current evidence", True,
+              "Qwen2.5" in ui.session_state["mode_student-b"] and auth[0]["evidence"] in ui.text_area[0].value)
     (ROOT/"results/scenarios.json").write_text(json.dumps(checks,indent=2))
     print(json.dumps(checks,indent=2))
     if not all(c["passed"] for c in checks):

@@ -2,7 +2,8 @@ import json
 import joblib
 import pandas as pd
 import streamlit as st
-from analyst import live, offline
+import subprocess
+from analyst import generate, offline
 from pipeline import log_alerts, network_alerts
 from prepare import ROOT
 
@@ -36,12 +37,11 @@ with queue:
         key = alert["id"]
         mode_key = "mode_"+key
         draft_key = "draft_"+key
-        if st.button("Generate with local Ollama"):
+        if st.button("Generate with local AI"):
             try:
-                st.session_state[draft_key] = live(alert)
-                st.session_state[mode_key] = "Local Ollama"
-            except (OSError, ValueError, KeyError) as exc:
-                st.warning(f"Local generation unavailable. Check the Ollama setup in README. {exc}")
+                st.session_state[draft_key], st.session_state[mode_key] = generate(alert)
+            except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+                st.warning(f"Local generation unavailable. Check the local AI setup in README. {exc}")
         mode = st.session_state.get(mode_key,"Offline draft from Codex-authored wording")
         st.caption(mode)
         if draft_key not in st.session_state:
